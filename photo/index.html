@@ -246,7 +246,47 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 [data-photo-frame] #goShoot{background:var(--frame-accent)}
 [data-photo-frame] .lay.sel{box-shadow:inset 0 0 0 2px var(--frame-accent)}
 [data-photo-frame] .lay.sel i{background:var(--frame-accent)}
-[data-photo-frame] #app-credit span{display:none}
+[data-photo-frame] #app-credit{color:var(--frame-ink)!important;font-weight:650}
+[data-photo-frame] .tabs{padding:12px 12px 10px;gap:4px;flex:none}
+[data-photo-frame] .tab{flex:1;padding:9px 4px;font-size:14px;font-weight:600}
+[data-photo-frame] .tab.sel,[data-photo-frame] #toFinal{background:var(--frame-accent)}
+[data-photo-frame] .gst:not(.bub):not(.emo){grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+[data-photo-frame] .gst:not(.bub):not(.emo) button{padding:4px;background:color-mix(in srgb,var(--frame-bg) 27%,white);border-radius:15px}
+[data-photo-frame] .gst:not(.emo) img{width:100%;height:100%;object-fit:contain;min-width:0;min-height:0}
+[data-photo-frame] .gst img{filter:drop-shadow(0 2px 1px #112c351c)}
+[data-photo-frame] .gst button:hover{box-shadow:inset 0 0 0 2px var(--frame-accent)}
+[data-photo-frame] .gst button:active{transform:scale(.94)}
+[data-photo-frame] .blur-ui .chip{font-size:15px;padding:11px 15px;justify-content:center;flex:1;white-space:nowrap}
+[data-photo-frame] .blur-ui .sel{color:var(--frame-ink);background:var(--frame-bg);box-shadow:inset 0 0 0 2px var(--frame-accent)}
+[data-photo-frame] .blur-actions{margin:18px 0 10px}
+[data-photo-frame] .blur-actions #mzAll{flex:2;background:var(--frame-accent);color:white}
+[data-photo-frame] .blur-ui .fx-note{line-height:1.6;word-break:keep-all}
+[data-photo-frame] .spots.blur-pick{pointer-events:auto;cursor:crosshair;touch-action:manipulation;overflow:hidden}
+[data-photo-frame] .blur-pick .fspot{min-width:22px;box-shadow:0 0 0 1px #152f3a55;background:transparent}
+[data-photo-frame] .blur-pick .on{border:1px solid #ffffffa0;box-shadow:none}
+[data-photo-frame] .pick{color:var(--frame-accent)}
+@media(max-width:900px),(max-aspect-ratio:1/1){
+  [data-photo-frame] .gst:not(.bub):not(.emo){grid-template-columns:repeat(6,minmax(0,1fr))}
+  [data-photo-frame] .gst.bub{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+[data-photo-frame] .nav{background:var(--frame-ink)}
+[data-photo-frame] .nav .brand{white-space:nowrap}
+[data-photo-frame] .nav .meta{color:white}
+[data-photo-frame] .blur-ui button:disabled{opacity:.45}
+@media(max-width:540px){
+  [data-photo-frame] .nav .meta{display:none}
+  [data-photo-frame] .tabs{padding:8px 8px 6px}
+  [data-photo-frame] .blur-ui .sect{margin:8px 0 6px}
+  [data-photo-frame] .blur-actions{margin:9px 0 6px}
+  [data-photo-frame] .blur-ui .fx-note{font-size:12px;margin-top:5px}
+  [data-photo-frame] .panel-foot{padding:8px 12px}
+  [data-photo-frame] .toast{top:52px;bottom:auto;font-size:13px;max-width:94vw;white-space:normal;text-align:center}
+  [data-photo-frame] .tab{padding:8px 3px;font-size:13px}
+  [data-photo-frame] .tabbody{padding:6px 12px 12px}
+  [data-photo-frame] .gst:not(.bub):not(.emo){grid-template-columns:repeat(4,minmax(0,1fr))}
+  [data-photo-frame] .blur-ui .chip{font-size:14px;padding:9px}
+  [data-photo-frame] .deco-hint{font-size:12px}
+}
 @media(max-width:900px),(max-aspect-ratio:1/1){
   [data-photo-frame] .start-main{gap:18px;padding-top:20px}
   [data-photo-frame] .product{order:-1}
@@ -438,7 +478,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <div id="printArea"></div>
 
 <script src="lib/qrcode.min.js"></script>
-<script src="science-frames.js"></script>
+<script src="science-frames.js?v=club2"></script>
+<script src="science-stickers.js?v=club2"></script>
+<script src="science-blur.js?v=club2"></script>
 <script>
 'use strict';
 /* ───────────── 설정값 ───────────── */
@@ -482,6 +524,11 @@ const scienceMode = !!window.ScienceFrames && Object.hasOwn(ScienceFrames.themes
 if (scienceMode) {
   S.theme = startFrame;
   if (frameParams.get('layout') === 'grid') S.layout = 'grid';
+  // 연구회 꾸미기는 스티커로 시작하고, 얼굴을 가리는 기능은 별도 탭으로 둔다.
+  const blurButton = $('#tabs [data-tab="fx"]');
+  blurButton.dataset.tab = 'blur';
+  blurButton.textContent = '블러';
+  $('#tabs [data-tab="lab"]').after(blurButton);
 }
 const shotLabel = i => scienceMode ? (i + 1) + '컷' : 'CELL ' + ['00','01','10','11'][i];
 
@@ -830,14 +877,15 @@ function loadMP(){
     MP.vision = await import(MP_BASE + 'vision_bundle.mjs');
     MP.files = await MP.vision.FilesetResolver.forVisionTasks(MP_BASE + 'wasm');
     MP.face = await mpMake(MP.vision.FaceLandmarker, {baseOptions: {modelAssetPath: MP_BASE + 'face_landmarker.task'}, runningMode: 'IMAGE', numFaces: 8, minFaceDetectionConfidence: 0.4});
-    MP.pose = await mpMake(MP.vision.PoseLandmarker, {baseOptions: {modelAssetPath: MP_BASE + 'pose_landmarker_lite.task'}, runningMode: 'IMAGE', numPoses: 6, outputSegmentationMasks: true});
+    if (!scienceMode) MP.pose = await mpMake(MP.vision.PoseLandmarker, {baseOptions: {modelAssetPath: MP_BASE + 'pose_landmarker_lite.task'}, runningMode: 'IMAGE', numPoses: 6, outputSegmentationMasks: true});
     MP.state = 'ready'; fxStatus();
   })().catch(e => { console.error(e); MP.state = 'error'; MP.ready = null; fxStatus(); throw e; });
   return MP.ready;
 }
 const shown = i => S.proc[i] || S.photos[i];
 const shownPhotos = () => S.photos.map((p, i) => p ? shown(i) : null);
-const needsFx = () => S.cat.on || S.mosaic.size > 0 || S.fx.skin > 0 || S.fx.cheek > 0 || S.fx.trap > 0 || S.fx.square > 0;
+const needsFx = () => scienceMode ? S.cat.on || scienceBlur.active() :
+  S.cat.on || S.mosaic.size > 0 || Object.values(S.fx).some(Boolean);
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 function analyze(i){
@@ -845,7 +893,7 @@ function analyze(i){
   if (S.info[i] && S.info[i].src === p) return S.info[i];
   let faces = [], poses = [];
   try { faces = MP.face.detect(p).faceLandmarks.map(l => l.map(q => ({x: q.x * p.width, y: q.y * p.height}))); } catch(e){ console.warn(e); }
-  try {
+  if (!scienceMode) try {
     const r = MP.pose.detect(p);
     poses = r.landmarks.map((l, k) => {
       const m = r.segmentationMasks && r.segmentationMasks[k];
@@ -1043,7 +1091,17 @@ function mosaicFace(ctx, lm){
 }
 /* 사진 한 장 처리: 원본 → 당기기 → 피부 → 고양이·모자이크 */
 function processPhoto(i){
-  const src = S.photos[i], info = S.info[i]; if (!src || !info || !needsFx()) return null;
+  const src = S.photos[i], info = S.info[i];
+  if (!src) return null;
+  if (scienceMode){
+    if (!scienceBlur.marks(src).length && !S.cat.on) return null;
+    const copy = document.createElement('canvas'); copy.width = src.width; copy.height = src.height;
+    const ctx = copy.getContext('2d'); ctx.drawImage(src, 0, 0);
+    if (S.cat.on && info?.src === src) info.faces.forEach(lm => drawCat(ctx, lm, S.cat.color));
+    scienceBlur.draw(ctx, src);
+    return copy;
+  }
+  if (!info || !needsFx()) return null;
   const f = S.fx, c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
   const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(src, 0, 0);
   if (f.cheek) info.faces.forEach(lm => warp(x, cheekCtrls(lm, f.cheek / 100)));
@@ -1056,6 +1114,7 @@ let procTok = 0, procTimer = null;
 function scheduleProcess(ms = 160){ clearTimeout(procTimer); procTimer = setTimeout(runProcess, ms); }
 async function runProcess(){
   const tok = ++procTok;
+  if (scienceMode && !S.cat.on){ syncSciencePhotos(); refreshViews(); return; }
   if (!needsFx()){ S.proc = [null, null, null, null]; refreshViews(); fxStatus(); return; }
   fxStatus('busy');
   try { await loadMP(); } catch(e){ return; }
@@ -1114,7 +1173,8 @@ function renderFxTab(b){
   if (MP.state === 'idle') loadMP().catch(() => {});
 }
 async function ensureAnalyzed(){
-  try { await loadMP(); } catch(e){ toast('얼굴 찾기 도구를 불러오지 못했어요(인터넷 확인)'); return false; }
+  if (scienceMode && location.protocol === 'file:') return false;
+  try { await loadMP(); } catch(e){ if (!scienceMode) toast('얼굴 찾기 도구를 불러오지 못했어요(인터넷 확인)'); return false; }
   for (let i = 0; i < 4; i++) if (S.photos[i]){ analyze(i); await wait(0); }
   return true;
 }
@@ -1131,6 +1191,7 @@ function renderSpots(){
   let box = $('#spots');
   if (!box){ box = document.createElement('div'); box.id = 'spots'; box.className = 'spots'; stage.appendChild(box); }
   box.innerHTML = '';
+  if (scienceMode){ scienceBlur.spots(box, cur === 'deco' && tab === 'blur'); return; }
   const on = pickFaces && cur === 'deco' && tab === 'fx';
   $('#pickHint').hidden = !on; if (!on) return;
   S.info.forEach((v, i) => {
@@ -1298,13 +1359,13 @@ const LAB = [
     <path d="M176 128 C179 150 186 157 208 160 C186 163 179 170 176 192 C173 170 166 163 144 160 C166 157 173 150 176 128 Z" fill="#2997ff"/>`)}
 ];
 const svgURL = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
-LAB.forEach(o => { o.url = o.src || svgURL(o.svg()); });
+if (!scienceMode) LAB.forEach(o => { o.url = o.src || svgURL(o.svg()); });
 
 const BUBBLES = [
   ['합격!', 'blue'], ['기억났어요!', 'white'], ['…어? 뭐였죠?', 'white'], ['1비트 저장 완료', 'black'],
   ['전하 충전 중', 'blue'], ['찌릿!', 'yellow'], ['우린 N극과 S극', 'white'], ['HNR 연구원', 'black'], ['읽으면 사라져요', 'white']
 ];
-const BSTYLE = {white: ['#ffffff', '#1d1d1f'], blue: ['#0066cc', '#ffffff'], black: ['#1d1d1f', '#ffffff'], yellow: ['#ffd60a', '#1d1d1f']};
+const BSTYLE = {mint: ['#a2f1d6','#073f42'], apricot: ['#ffd386','#522b20'], white: ['#ffffff', '#1d1d1f'], blue: ['#0066cc', '#ffffff'], black: ['#1d1d1f', '#ffffff'], yellow: ['#ffd60a', '#1d1d1f']};
 const EMOJI = ['😎', '🥳', '😆', '😍', '🤩', '🤖', '👍', '✌️', '🙌', '🫶', '❤️', '💙', '⭐', '✨', '🎉', '🔥', '⚡', '💡', '🔋', '🧲', '🧪', '🔬', '🏆', '💯', '👑', '🌈', '🍀', '🐣'];
 
 function bubbleURL(text, style){
@@ -1340,7 +1401,16 @@ function emojiURL(e){
 }
 
 /* ───────────── ④ 꾸미기 ───────────── */
-let tab = 'fx', selId = null, stSeq = 0;
+const firstTab = scienceMode ? 'lab' : 'fx';
+let tab = firstTab, selId = null, stSeq = 0;
+const scienceBlur = scienceMode ? createScienceBlur({
+  state: S, findFaces: ensureAnalyzed, axes: faceAxes, toFrame: photoToFrame, geometry: () => geo(S.layout),
+  notify: toast, redraw(){ syncSciencePhotos(); refreshViews(); }
+}) : null;
+function syncSciencePhotos(){
+  clearTimeout(procTimer); ++procTok;
+  S.proc = S.photos.map((_,i) => processPhoto(i));
+}
 const layer = $('#layer');
 function goDeco(){
   show('deco'); renderDeco(); renderTab(); layoutDeco(); scheduleProcess(0);
@@ -1355,23 +1425,26 @@ function renderDeco(){
 function layoutDeco(){
   if (cur !== 'deco') return;
   const g = geo(S.layout), r = $('#decoMain').getBoundingClientRect();
-  fitBox($('#stage'), r.width - 36, r.height - 56, g.W / g.H);
+  fitBox($('#stage'), r.width - 36, r.height - (scienceMode ? 72 : 56), g.W / g.H);
 }
 function renderTab(){
   $$('#tabs .tab').forEach(t => t.classList.toggle('sel', t.dataset.tab === tab));
   const b = $('#tabbody'); b.innerHTML = ''; renderSpots();
-  if (tab === 'fx'){ renderFxTab(b); return; }
+  b.scrollTop = 0;
+  if (tab === 'blur' && scienceMode){ selId = null; renderStickers(); scienceBlur.panel(b); return; }
+  if (tab === 'fx' && !scienceMode){ renderFxTab(b); return; }
   if (tab === 'lab'){
     const gd = document.createElement('div'); gd.className = 'gst';
-    LAB.forEach(o => { const btn = document.createElement('button'); btn.title = o.name; btn.setAttribute('aria-label', o.name + ' 스티커'); btn.innerHTML = `<img alt="" src="${o.url}">`; btn.onclick = () => addSticker(o.url, o.w / o.h, o.src ? 0.3 : 0.26); gd.appendChild(btn); });
+    (scienceMode ? scienceStickers(S.theme).pieces : LAB).forEach(o => { const btn = document.createElement('button'); btn.title = o.name; btn.setAttribute('aria-label', o.name + ' 스티커'); btn.innerHTML = `<img alt="" src="${o.url}">`; btn.onclick = () => addSticker(o.url, o.w / o.h, o.src ? 0.3 : 0.26); gd.appendChild(btn); });
     b.appendChild(gd);
   } else if (tab === 'bub'){
     const gd = document.createElement('div'); gd.className = 'gst bub';
-    BUBBLES.forEach(([t, st]) => { const btn = document.createElement('button'); btn.setAttribute('aria-label', t); const bb = bubbleURL(t, st); btn.innerHTML = `<img alt="" src="${bb.url}">`; btn.onclick = () => addSticker(bb.url, bb.ar, 0.42); gd.appendChild(btn); });
+    const bubbles = scienceMode ? scienceStickers(S.theme).bubbles.map((t,i) => [t, [S.theme === 'netzero' ? 'mint' : 'apricot', 'white', 'black', 'yellow'][i % 4]]) : BUBBLES;
+    bubbles.forEach(([t, st]) => { const btn = document.createElement('button'); btn.setAttribute('aria-label', t); const bb = bubbleURL(t, st); btn.innerHTML = `<img alt="" src="${bb.url}">`; btn.onclick = () => addSticker(bb.url, bb.ar, 0.42); gd.appendChild(btn); });
     b.appendChild(gd);
   } else if (tab === 'emo'){
     const gd = document.createElement('div'); gd.className = 'gst emo';
-    EMOJI.forEach(e => { const btn = document.createElement('button'); btn.textContent = e; btn.onclick = () => { const r = emojiURL(e); addSticker(r.url, r.ar, 0.17); }; gd.appendChild(btn); });
+    (scienceMode ? scienceStickers(S.theme).emoji : EMOJI).forEach(e => { const btn = document.createElement('button'); btn.textContent = e; btn.onclick = () => { const r = emojiURL(e); addSticker(r.url, r.ar, 0.17); }; gd.appendChild(btn); });
     b.appendChild(gd);
   } else if (tab === 'txt'){
     b.innerHTML = `<p class="sect">글자를 쓰고 모양을 고르세요</p>
@@ -1520,6 +1593,11 @@ function drawStickers(ctx, W, H){
   S.stickers.forEach(s => { const w = s.size * W, h = w / s.ar; ctx.save(); ctx.translate(s.x * W, s.y * H); ctx.rotate(s.rot); ctx.drawImage(s.img, -w / 2, -h / 2, w, h); ctx.restore(); });
 }
 async function goFinal(){
+  // 블러를 적용한 직후 완성을 눌러도 미리보기, 저장, 인쇄, QR에 똑같이 반영한다.
+  if (scienceMode){
+    try { syncSciencePhotos(); }
+    catch(e){ toast('블러를 적용하지 못했어요. 사진을 다시 확인해 주세요.'); return; }
+  }
   selId = null; renderStickers();
   const g = geo(S.layout), c = document.createElement('canvas'); c.width = g.W; c.height = g.H;
   const ctx = c.getContext('2d');
@@ -1613,12 +1691,13 @@ function show(id){
   setTimeout(() => { layoutStart(); layoutShoot(); layoutDeco(); layoutFinal(); }, 0); // rAF 는 가려진 패널에서 멈춤
 }
 function resetAll(){
+  clearTimeout(procTimer); ++procTok; scienceBlur?.reset();
   abortShoot = true; stopCamera(); busy = false;
   S.photos = [null, null, null, null]; S.stickers = []; S.gray = false; selId = null; layer.innerHTML = '';
   S.info = [null, null, null, null]; S.proc = [null, null, null, null]; S.fx = {skin: 0, cheek: 0, trap: 0, square: 0}; S.cat.on = false; catBtnState(); S.mosaic = new Set(); pickFaces = false;
   if (S.finalURL) URL.revokeObjectURL(S.finalURL);
   S.finalBlob = S.finalURL = S.uploadId = S.uploading = null; $('#finalImg').removeAttribute('src'); $('#qrBox').innerHTML = ''; $('#printArea').innerHTML = '';
-  tab = 'fx'; show('start'); buildStart(); drawStart();
+  tab = firstTab; show('start'); buildStart(); drawStart();
 }
 
 /* ───────────── 설정 ───────────── */
@@ -1699,10 +1778,14 @@ setInterval(() => {
 
 (async () => {
   buildStart(); drawStart();
-  await ensureFont(FONT_TEXT);
-  await ensureFont(BUBBLES.map(b => b[0]).join(''));
+  if (scienceMode){
+    await ensureFont(['netzero','fossil'].flatMap(scienceStickers.phrases).join(''));
+  } else {
+    await ensureFont(FONT_TEXT);
+    await ensureFont(BUBBLES.map(b => b[0]).join(''));
+  }
   drawStart();
-  setTimeout(() => { loadMP().catch(() => {}); }, 2500);   // 보정·고양이 모델 미리 받아 두기
+  if (!scienceMode) setTimeout(() => { loadMP().catch(() => {}); }, 2500);
 })();
 </script>
 </body>

@@ -70,8 +70,9 @@ const science = /^(nz|fs)[a-z0-9]{16}$/.exec(id);
 const netzero = science && science[1] === 'nz';
 const photoTitle = science ? (netzero ? '넷제로 4컷' : '화석수사대 4컷') : '연구원 네컷';
 if (science){
-  document.title = photoTitle + ' 받기 · AI와 과학을 IT다';
-  $('.nav b').lastChild.textContent = 'AI와 과학을 IT다';
+  document.title = photoTitle + ' 받기 · AI와과학을IT다 연구회';
+  $('.nav b').lastChild.textContent = 'AI와과학을IT다 연구회';
+  $('#app-credit').textContent = 'AI와과학을IT다 연구회';
   $('.nav .meta').textContent = '과학 네컷 포토부스';
   $('.eyebrow').textContent = '사진 받기';
   $('h1').textContent = photoTitle;
