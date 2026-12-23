@@ -486,7 +486,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 /* ───────────── 설정값 ───────────── */
 const SUPA = {
   url: 'https://vbvtnmnodeoocbbjauap.supabase.co',   // A 프로젝트(과학이조선생)
-  key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZidnRubW5vZGVvb2NiYmphdWFwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0OTQ0OTYsImV4cCI6MjA5NTA3MDQ5Nn0.dvuRrt3qw2Tya_QwGbcXrmGPdfDgI4xmgyH8UjU73Nc',
+  key: 'sb_publishable_ErWOtUHnPmpi-_895tj7ww_IwEZmAPN',
   bucket: 'hnr-4cut',
   folder: 'stem2026'
 };
@@ -1627,7 +1627,7 @@ function getURL(id){
 async function uploadBlob(blob, name){
   const r = await fetch(`${SUPA.url}/storage/v1/object/${SUPA.bucket}/${SUPA.folder}/${name}`, {
     method: 'POST', body: blob,
-    headers: {apikey: SUPA.key, Authorization: 'Bearer ' + SUPA.key, 'Content-Type': 'image/jpeg', 'x-upsert': 'false', 'cache-control': 'max-age=3600'}
+    headers: {apikey: SUPA.key, 'Content-Type': 'image/jpeg', 'x-upsert': 'false', 'cache-control': 'max-age=3600'}
   });
   if (!r.ok){ let t = ''; try { t = await r.text(); } catch(_){} const e = new Error(t || ('HTTP ' + r.status)); e.status = r.status; e.body = t; throw e; }
   return true;

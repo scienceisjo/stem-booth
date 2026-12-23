@@ -1,4 +1,4 @@
-const CLOUD_CONFIG={"url":"https://vbvtnmnodeoocbbjauap.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZidnRubW5vZGVvb2NiYmphdWFwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0OTQ0OTYsImV4cCI6MjA5NTA3MDQ5Nn0.dvuRrt3qw2Tya_QwGbcXrmGPdfDgI4xmgyH8UjU73Nc"};
+const CLOUD_CONFIG={"url":"https://vbvtnmnodeoocbbjauap.supabase.co","key":"sb_publishable_ErWOtUHnPmpi-_895tj7ww_IwEZmAPN"};
 //---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
@@ -2309,7 +2309,7 @@ async function api(path,body,asText=false){
   if(op==='create')payload.teacherKey=$('#teacher-key').value.trim();
   const code=op==='join'?payload.code:session?.code;
   const res=await fetch(CLOUD_CONFIG.url+'/rest/v1/rpc/oml_rpc',{
-    method:'POST',headers:{apikey:CLOUD_CONFIG.key,Authorization:'Bearer '+CLOUD_CONFIG.key,'Content-Type':'application/json'},
+    method:'POST',headers:{apikey:CLOUD_CONFIG.key,'Content-Type':'application/json'},
     body:JSON.stringify({p_action:op,p_code:code||null,p_token:session?.token||null,p_payload:payload}),signal:AbortSignal.timeout(op==='import'?60000:15000)
   });
   let data=await res.json().catch(()=>({error:'연결 응답을 읽지 못했어요.'}));
